@@ -5,17 +5,20 @@ import struct
 import pytest
 
 from core import skyrim_language
+from core.plugin_masters import export_encoding
 from tes4_export import tes3_reader, text_encoding
 from tes5_import.base import writer
 
 RUSSIAN = 'Меч Аркея'
 GERMAN = 'Schwert des Kämpfers für Größe'
+TURKISH = 'Işıktan Doğan İnâl, ığşİĞŞ çöüÇÖÜ'
 
 
 @pytest.fixture(autouse=True)
 def _auto(monkeypatch):
-    """Every test starts on the default `auto` setting."""
+    """Every test starts on the default `auto` setting and a Western plugin."""
     monkeypatch.setenv(text_encoding.ENV_VAR, text_encoding.AUTO)
+    monkeypatch.setenv(skyrim_language.SOURCE_CODEC_ENV, 'cp1252')
 
 
 def test_auto_reads_the_plugins_own_letters():
@@ -67,8 +70,24 @@ def test_each_tes3_file_keeps_its_own_code_page(tmp_path):
 def test_output_follows_the_skyrim_language(monkeypatch, language, codec):
     """English Skyrim reads plugin text as cp1252, every other language as UTF-8."""
     monkeypatch.setattr(skyrim_language, 'language', lambda: language)
-    skyrim_language.text_codec.cache_clear()
-    try:
-        assert writer.encode_string('Größe') == 'Größe'.encode(codec) + b'\x00'
-    finally:
-        skyrim_language.text_codec.cache_clear()
+    assert writer.encode_string('Größe') == 'Größe'.encode(codec) + b'\x00'
+
+
+@pytest.mark.parametrize('codec, text', [
+    ('cp1254', TURKISH), ('cp1251', RUSSIAN), ('cp1250', 'Źródło'), ('cp1252', GERMAN)])
+def test_letters_survive_from_plugin_to_english_skyrim(monkeypatch, tmp_path, codec, text):
+    """A plugin's letters reach English Skyrim whole, through the page its export names."""
+    monkeypatch.setattr(skyrim_language, 'language', lambda: 'english')
+    text_encoding.configure(codec)
+    _tes3_file(tmp_path / 'plugin.esp', text, codec)
+    _, records = tes3_reader.read_file(str(tmp_path / 'plugin.esp'))
+    (tmp_path / '_HEADER.txt').write_text(f'{text_encoding.HEADER_KEY}={codec}\n', encoding='utf-8')
+    skyrim_language.set_source_codec(export_encoding(str(tmp_path)))
+    raw = writer.encode_string(records[0].record_id)
+    assert raw == text.encode('cp1252' if codec == 'cp1252' else 'utf-8') + b'\x00'
+
+
+def test_an_export_without_a_code_page_is_western(tmp_path):
+    """An export older than the `Encoding=` line reads as cp1252."""
+    (tmp_path / '_HEADER.txt').write_text('Flags=1\n', encoding='utf-8')
+    assert export_encoding(str(tmp_path)) == 'cp1252'

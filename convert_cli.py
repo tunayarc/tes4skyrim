@@ -172,8 +172,9 @@ def _add_run_args(parser) -> None:
                         choices=(text_encoding.AUTO,) + text_encoding.CODECS,
                         help="Code page the source plugins' text is in, for "
                              "this run only: cp1252 Western, cp1251 Russian, "
-                             "cp1250 Central European. Default auto: cp1251 "
-                             "or cp1252, read from each plugin's own text.")
+                             "cp1250 Central European, cp1254 Turkish. "
+                             "Default auto: cp1251 or cp1252, read from "
+                             "each plugin's own text.")
     parser.add_argument("--only", nargs="+", metavar="NAME",
                         help="Scope the stage to these units instead of "
                              "rebuilding all of them. Honored by "

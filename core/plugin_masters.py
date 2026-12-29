@@ -14,6 +14,7 @@ import struct
 
 import output_layout
 from tes4_export.tes3_reader import read_masters as _tes3_masters
+from tes4_export.text_encoding import CODECS, HEADER_KEY
 
 #: Where the TES4 header record ends; FO3/FNV push HEDR four bytes later.
 _TES4_HEADER_SIZES = (20, 24)
@@ -128,6 +129,12 @@ def export_source(record_dir: str) -> str:
     """The `Source=` game an export's `_HEADER.txt` names; '' for a TES4 dump."""
     return next((value for key, value in _export_header(record_dir)
                  if key == 'Source'), '')
+
+
+def export_encoding(record_dir: str) -> str:
+    """The code page an export's `_HEADER.txt` records, else Western."""
+    return next((value for key, value in _export_header(record_dir)
+                 if key == HEADER_KEY and value), CODECS[0])
 
 
 def is_tes3_export(record_dir: str) -> bool:

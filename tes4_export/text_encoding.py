@@ -2,19 +2,19 @@
 
 TES3 and TES4 plugins carry no encoding field: every string is raw bytes in
 the code page of the edition that wrote it -- cp1252 Western, cp1251 Russian,
-cp1250 Central European, the three OpenMW's `--encoding` offers. The
-`sourceEncoding` setting names one for every plugin; `auto` reads each
-plugin's own player-visible text and takes cp1251 when Cyrillic letters
-outnumber Latin ones, else cp1252 (cp1250 bytes look Western, so it must be
-named). Each reader calls `use` with its plugin's code page before decoding.
+cp1250 Central European, cp1254 Turkish. The `sourceEncoding` setting names
+one for every plugin; `auto` reads each plugin's own player-visible text and
+takes cp1251 when Cyrillic letters outnumber Latin ones, else cp1252 (cp1250
+and cp1254 bytes look Western, so they must be named). Each reader calls `use`
+with its plugin's code page before decoding.
 
 See: docs/commentary/tes4_export_text_encoding.md#choosing-the-code-page
 """
 
 import os
 
-#: The code pages a source plugin can be in, as OpenMW's --encoding offers them.
-CODECS = ('cp1252', 'cp1251', 'cp1250')
+#: The code pages a source plugin can be in; the first is the default.
+CODECS = ('cp1252', 'cp1251', 'cp1250', 'cp1254')
 
 #: The setting that reads each plugin's own text to choose.
 AUTO = 'auto'

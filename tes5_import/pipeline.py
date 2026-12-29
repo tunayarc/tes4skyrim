@@ -35,8 +35,9 @@ import sys
 import time
 from pathlib import Path
 
-from core.plugin_masters import (master_dir, master_dirs,
+from core.plugin_masters import (export_encoding, master_dir, master_dirs,
                                  masters_from_export_header)
+from core.skyrim_language import set_source_codec
 from core.worldspace_names import set_worldspace_plugins
 from asset_convert.game_paths import namespace_for, set_borrowed, set_namespace
 from asset_convert.sources import hybrid_assets, output_files
@@ -1282,6 +1283,7 @@ def _open_import_run(masters, skip_types, output_path: str,
     """
     set_namespace(namespace_for(export_dir))
     set_borrowed(export_dir)
+    set_source_codec(export_encoding(export_dir))
     if masters is None:
         masters = ['Skyrim.esm']
     all_skip = SKIP_TYPES | (skip_types or set())

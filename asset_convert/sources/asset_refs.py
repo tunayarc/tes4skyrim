@@ -14,7 +14,8 @@ See: docs/commentary/asset_convert_loose_files.md#what-a-plugin-names
 import os
 import re
 
-from tes4_export import tes3_reader, tes4_reader, text_encoding
+from core.plugin_masters import export_encoding
+from tes4_export import tes3_reader, tes4_reader
 
 #: File the export writes into each plugin's record folder.
 REFS_NAME = '_ASSET_REFS.txt'
@@ -161,19 +162,6 @@ def read(record_dir):
         return {line.rstrip('\n') for line in fh if line.strip()}
 
 
-def _header_codec(record_dir) -> str:
-    """The text code page `record_dir`'s export recorded, else Western."""
-    try:
-        with open(os.path.join(str(record_dir), '_HEADER.txt'), encoding='utf-8') as fh:
-            for line in fh:
-                key, _eq, value = line.partition('=')
-                if key == text_encoding.HEADER_KEY and value.strip():
-                    return value.strip()
-    except OSError:
-        pass
-    return 'cp1252'
-
-
 def from_binary(source_path, codec: str) -> set:
     """Every key the plugin binary at `source_path` names, decoded in `codec`."""
     decode = lambda data: data.decode(codec, 'replace')
@@ -192,6 +180,6 @@ def ensure(record_dir, source_path):
     refs = read(record_dir)
     if refs is None and source_path and os.path.isfile(source_path):
         print(f"  Collecting the asset paths {os.path.basename(str(source_path))} names from its binary")
-        refs = from_binary(source_path, _header_codec(record_dir))
+        refs = from_binary(source_path, export_encoding(str(record_dir)))
         write(record_dir, refs)
     return refs

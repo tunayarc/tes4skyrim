@@ -13,7 +13,8 @@ See: docs/commentary/tes4_export_morrowind.md#hybrid-companion
 """
 
 from asset_convert.game_paths import namespace_for, set_borrowed, set_namespace
-from core.plugin_masters import masters_from_export_header
+from core.plugin_masters import export_encoding, masters_from_export_header
+from core.skyrim_language import set_source_codec
 from output_layout import asset_cache_chain, assets_for
 
 from .base.mesh_bounds import load_mesh_bounds
@@ -39,6 +40,7 @@ def import_companion(export_dir: str, output_path: str, output_root: str) -> int
     """Write the companion exported at `export_dir` to `output_path`; its error count."""
     set_namespace(namespace_for(export_dir))
     set_borrowed(export_dir)
+    set_source_codec(export_encoding(export_dir))
     set_world_land_extents({})
     masters, _count, ctx = open_masters(export_dir, ['Skyrim.esm'], output_root)
     set_formid_index_offset(len(masters) - len(masters_from_export_header(export_dir)))
